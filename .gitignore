@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local database (created and seeded by server.py on startup)
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# Secrets
+.env
+
+# C++ build output
+*.exe
+*.o
+*.obj
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Project report (kept local)
+DSA project report.pdf

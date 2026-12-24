@@ -1,0 +1,273 @@
+#include <iostream>
+#include <vector>
+#include <stack>
+#include <string>
+#include <ctime>
+#include <cstdlib>
+#include <chrono>
+#include <thread>
+#include <iomanip>
+
+using namespace std;
+
+struct Question {
+    string text;
+    vector<string> options;
+    int correctOption;
+    string hint;
+};
+
+// Doubly Linked List Node
+struct Node {
+    Question question;
+    Node* next;
+    Node* prev;
+};
+
+class DoublyLinkedList {
+public:
+    Node* head;
+    Node* tail;
+    int count;
+
+    DoublyLinkedList() : head(nullptr), tail(nullptr), count(0) {}
+
+    void append(const Question& q) {
+        Node* newNode = new Node{q, nullptr, tail};
+        if (!head) {
+            head = tail = newNode;
+        } else {
+            tail->next = newNode;
+            newNode->prev = tail;
+            tail = newNode;
+        }
+        count++;
+    }
+
+    ~DoublyLinkedList() {
+        Node* temp;
+        while (head) {
+            temp = head;
+            head = head->next;
+            delete temp;
+        }
+    }
+};
+
+void loadDSAQuestions(DoublyLinkedList& list) {
+    list.append({"What is the time complexity of inserting at the beginning of a linked list?",
+                 {"O(1)", "O(n)", "O(log n)", "O(n log n)"}, 1, "the simplest one."});
+    list.append({"Which data structure uses FIFO?",
+                 {"Stack", "Queue", "Tree", "Graph"}, 2, "Think of a queue at a bank."});
+    list.append({"Which of these is LIFO?",
+                 {"Queue", "Array", "Linked List", "Stack"}, 4, "Last element goes out first."});
+    list.append({"Which tree is height balanced?",
+                 {"Binary Tree", "AVL Tree", "Heap", "B-Tree"}, 2, "It performs rotations."});
+    list.append({"What is the time complexity of binary search?",
+                 {"O(n)", "O(log n)", "O(n log n)", "O(1)"}, 2, "Divide and conquer."});
+    list.append({"Which data structure uses a hash function?",
+                 {"Stack", "Queue", "Hash Table", "Tree"}, 3, "Used for fast lookup."});
+    list.append({"What is used to prevent stack overflow?",
+                 {"Base case", "Loop", "Recursion", "Array"}, 1, "Especially in recursion."});
+    list.append({"DFS uses which data structure?",
+                 {"Queue", "Stack", "Heap", "Array"}, 2, "Think LIFO."});
+    list.append({"Which of these is not linear?",
+                 {"Array", "Queue", "Tree", "Stack"}, 3, "It branches out."});
+    list.append({"Which traversal is used in BST for sorted order?",
+                 {"Preorder", "Postorder", "Inorder", "Level order"}, 3, "Left Root Right."});
+}
+
+void loadAIQuestions(DoublyLinkedList& list) {
+    list.append({"What does AI stand for?",
+                 {"Artificial Intelligence", "Automatic Integration", "Advanced Internet", "Analog Input"}, 1, "Used to simulate human thinking."});
+    list.append({"Which of these is a virtual assistant?",
+                 {"Siri", "Python", "Java", "C++"}, 1, "Used on Apple devices."});
+    list.append({"AI is used in which of these areas?",
+                 {"Face Recognition", "Washing Machine", "Toaster", "Chair"}, 1, "Think of mobile phones."});
+    list.append({"Which one is a type of AI?",
+                 {"Weak AI", "Small AI", "Tiny AI", "Basic AI"}, 1, "Also called Narrow AI."});
+    list.append({"Which of the following is an AI application?",
+                 {"Google Maps", "Paint", "Notepad", "Calculator"}, 1, "Used for directions."});
+    list.append({"What is machine learning?",
+                 {"Learning by machines", "Manual programming", "Game development", "Website building"}, 1, "A part of AI."});
+    list.append({"What does a robot do in AI?",
+                 {"Act automatically", "Only speak", "Just show images", "Only write"}, 1, "Machines doing tasks."});
+    list.append({"Which one is not used in AI?",
+                 {"Intelligence", "Learning", "Emotions", "Painting"}, 4, "Not technical."});
+    list.append({"AI helps in which area?",
+                 {"Healthcare", "Couch Design", "Wall Painting", "None"}, 1, "Used in diagnosis."});
+    list.append({"AI mainly works by?",
+                 {"Data and Algorithms", "Luck", "Coin Toss", "Guessing"}, 1, "Data-driven approach."});
+}
+
+void loadOOPQuestions(DoublyLinkedList& list) {
+    list.append({"Which is not an OOP principle?",
+                 {"Encapsulation", "Inheritance", "Polymorphism", "Compilation"}, 4, "Compiler concept."});
+    list.append({"Keyword to create object in C++?",
+                 {"class", "new", "this", "object"}, 2, "Dynamic memory."});
+    list.append({"Function overloading shows?",
+                 {"Inheritance", "Polymorphism", "Encapsulation", "Abstraction"}, 2, "Same name, different args."});
+    list.append({"Which allows abstraction?",
+                 {"Class", "Object", "Interface", "Constructor"}, 3, "Only method signatures."});
+    list.append({"Private data is an example of?",
+                 {"Abstraction", "Encapsulation", "Polymorphism", "Inheritance"}, 2, "Data hiding."});
+    list.append({"Base class is also called?",
+                 {"Derived", "Super", "Parent", "None"}, 3, "Opposite of child class."});
+    list.append({"Which constructor has no parameters?",
+                 {"Default", "Parameterized", "Copy", "Static"}, 1, "Created automatically."});
+    list.append({"Which function cleans memory?",
+                 {"Destructor", "Constructor", "Operator", "Wrapper"}, 1, "Called on deletion."});
+    list.append({"Runtime polymorphism uses?",
+                 {"Function overloading", "Templates", "Virtual functions", "Inheritance"}, 3, "Uses vtable."});
+    list.append({"OOP allows code?",
+                 {"Duplication", "Reuse", "Complication", "Deletion"}, 2, "DRY principle."});
+}
+
+void use5050(Question& q) {
+    int removed = 0;
+    srand(time(0));
+    for (size_t i = 0; i < q.options.size() && removed < 2; ++i) {
+        if ((int)(i + 1) != q.correctOption) {
+            q.options[i] = "[Removed]";
+            removed++;
+        }
+    }
+}
+
+void runQuiz(DoublyLinkedList& questions, const string& userName, const string& category) {
+    Node* current = questions.head;
+    stack<Node*> history;
+    int score = 0;
+    int questionNum = 1;
+    bool usedHint = false, used5050 = false, usedSkip = false;
+    
+    const int quizTime = 100; // 100 seconds
+    time_t startTime = time(nullptr);
+
+    cout << "\nWelcome " << userName << "! Starting " << category << " Quiz..." << endl;
+    cout << "You have " << quizTime << " seconds to complete the quiz!" << endl;
+    cout << "Total questions: " << questions.count << endl;
+
+    while (current && difftime(time(nullptr), startTime) < quizTime) {
+        Question q = current->question; // Make a copy
+        history.push(current);
+
+        // Display remaining time
+        int remainingTime = quizTime - difftime(time(nullptr), startTime);
+        cout << "\nTime remaining: " << remainingTime << " seconds" << endl;
+
+        cout << "\nQuestion " << questionNum++ << ": " << q.text << "\n";
+        for (size_t i = 0; i < q.options.size(); ++i) {
+            cout << i + 1 << ". " << q.options[i] << "\n";
+        }
+
+        cout << "\nOptions:\n"
+             << "1-4: Answer\n"
+             << "0: Hint" << (usedHint ? " (Used)" : "") << "\n"
+             << "9: 50/50" << (used5050 ? " (Used)" : "") << "\n"
+             << "8: Skip Question" << (usedSkip ? " (Used)" : "") << "\n"
+             << "7: Undo to previous question\n"
+             << "Your choice: ";
+
+        int choice;
+        cin >> choice;
+
+        if (choice == 0) {
+            if (!usedHint) {
+                cout << "Hint: " << q.hint << "\n";
+                usedHint = true;
+                cout << "Enter your answer (1-4): ";
+                cin >> choice;
+            } else {
+                cout << "Hint already used!\n";
+                continue;
+            }
+        } else if (choice == 9) {
+            if (!used5050) {
+                use5050(q);
+                used5050 = true;
+                cout << "\nOptions after 50/50:\n";
+                for (size_t i = 0; i < q.options.size(); ++i)
+                    cout << i + 1 << ". " << q.options[i] << "\n";
+                cout << "Enter your answer (1-4): ";
+                cin >> choice;
+            } else {
+                cout << "50/50 already used!\n";
+                continue;
+            }
+        } else if (choice == 8) {
+            if (!usedSkip) {
+                cout << "Skipping this question.\n";
+                usedSkip = true;
+                current = current->next;
+                continue;
+            } else {
+                cout << "Skip already used!\n";
+                continue;
+            }
+        } else if (choice == 7 && history.size() >= 2) {
+            history.pop(); // remove current
+            current = history.top();
+            cout << "\nGoing back to previous question.\n";
+            continue;
+        }
+
+        if (choice == q.correctOption) {
+            cout << "Correct!\n";
+            score++;
+        } else {
+            cout << "Wrong! Correct answer: " << q.correctOption << ". " << q.options[q.correctOption - 1] << "\n";
+        }
+
+        current = current->next;
+    }
+
+    if (difftime(time(nullptr), startTime) >= quizTime) {
+        cout << "\n\nTime's up! Quiz ended.\n";
+    }
+
+    // Calculate percentage
+    double percentage = (static_cast<double>(score) / questions.count) * 100;
+    
+    cout << "\nQuiz Finished, " << userName << "!" << endl;
+    cout << "Your Final Score: " << score << "/" << questions.count << endl;
+    cout << "Percentage: " << fixed << setprecision(1) << percentage << "%" << endl;
+    
+    // Display performance feedback
+    if (percentage >= 80) {
+        cout << "Excellent work! You're a true expert!" << endl;
+    } else if (percentage >= 60) {
+        cout << "Good job! You know your stuff!" << endl;
+    } else if (percentage >= 40) {
+        cout << "Not bad! Keep learning!" << endl;
+    } else {
+        cout << "Keep practicing! You'll get better!" << endl;
+    }
+}
+
+int main() {
+    string userName;
+    int categoryChoice;
+    string category;
+    DoublyLinkedList questionList;
+
+    cout << "Enter your name: ";
+    getline(cin, userName);
+
+    cout << "\nChoose your quiz category:\n";
+    cout << "1. DSA\n";
+    cout << "2. AI\n";
+    cout << "3. OOP\n";
+    cout << "Enter choice (1-3): ";
+    cin >> categoryChoice;
+
+    switch (categoryChoice) {
+        case 1: category = "DSA"; loadDSAQuestions(questionList); break;
+        case 2: category = "AI"; loadAIQuestions(questionList); break;
+        case 3: category = "OOP"; loadOOPQuestions(questionList); break;
+        default: cout << "Invalid choice.\n"; return 0;
+    }
+
+    runQuiz(questionList, userName, category);
+    return 0;
+}
